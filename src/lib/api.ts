@@ -1,4 +1,4 @@
-const MOCK_MODE = true;
+const MOCK_MODE = false;
 
 // src/lib/api.ts
 import { get } from "svelte/store";
@@ -13,7 +13,7 @@ import { cookieUtils } from "./cookie";
 import { getFileName, LoginException } from "./utils";
 
 // L'adresse de ton API Python
-export const API_BASE_URL = "http://192.168.0.10:5000";
+export const API_BASE_URL = "http://192.168.1.18:5000";
 
 const MOCK_DATA = {
     photos: [
@@ -518,5 +518,41 @@ export const api = {
         };
 
         poll();
+    },
+    fetchImageBlobUrl: async (photoId: string, isThumbnail: boolean = true): Promise<string> => {
+        
+        // 1. GESTION DU MOCK
+        // @ts-ignore
+        if (typeof MOCK_MODE !== 'undefined' && MOCK_MODE) {
+             const size = isThumbnail ? '200x200' : '600x400';
+             return `https://placehold.co/${size}?text=${photoId}`;
+        }
+
+        // 2. CHOIX DE L'URL API
+        const endpoint = isThumbnail 
+            ? `/image/thumbnail/${photoId}` 
+            : `/image/${photoId}`;
+            
+        const url = `${API_BASE_URL}${endpoint}`;
+
+        // 3. RECUPERATION DU TOKEN
+        const currentUser = get(user);
+        const headers: HeadersInit = {};
+        if (currentUser?.userToken) {
+            headers['Authorization'] = `Bearer ${currentUser.userToken}`;
+        }
+
+        // 4. APPEL FETCH MANUEL (car fetchWrapper attend souvent du JSON)
+        try {
+            const response = await fetch(url, { headers });
+            if (!response.ok) throw new Error("Image load failed");
+            
+            const blob = await response.blob();
+            // Création de l'URL magique
+            return URL.createObjectURL(blob); 
+        } catch (e) {
+            console.error(e);
+            return ""; // Ou une image d'erreur par défaut
+        }
     },
 };
