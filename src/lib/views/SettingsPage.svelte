@@ -146,7 +146,7 @@
   <!-- ZONE D'ACTION FLOTTANTE OU FIXE EN BAS DE PAGE -->
   <div class="save-area">
       <div class="save-btn-wrapper">
-        <ActionButton type="primary" text="Enregistrer les modifications" action={save!} wait={loading} />
+        <ActionButton type="primary" text="Enregistrer les modifications" action={save} wait={loading} />
       </div>
   </div>
 
