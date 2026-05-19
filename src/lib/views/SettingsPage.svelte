@@ -139,6 +139,85 @@
             </label>
         </div>
     </div>
+
+    <!-- CARTE 5 : BOUTONS PHYSIQUES (Admin Only) -->
+    <div class="card card-full">
+        <div class="card-header">
+            <SimpleText type="labelTitle" text="Boutons physiques — Réglages fins" />
+        </div>
+        <div class="card-body">
+            <div class="btn-settings-grid">
+
+                <!-- LUMINOSITÉ -->
+                <div class="btn-settings-col">
+                    <SimpleText type="label" text="🌟 Luminosité" size={14} />
+                    <div class="spacer-sm"></div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <SimpleText type="label" text="Pas (+/-)" size={14} />
+                            <span class="value-badge">{localConfig.brightnessStep ?? 0.5}</span>
+                        </div>
+                        <input type="range" min="0.1" max="1" step="0.1" class="custom-slider"
+                            bind:value={localConfig.brightnessStep} />
+                    </div>
+                    <div class="spacer-sm"></div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <SimpleText type="label" text="Minimum" size={14} />
+                            <span class="value-badge">{localConfig.brightnessMin ?? -6}</span>
+                        </div>
+                        <input type="range" min="-20" max="-1" step="1" class="custom-slider"
+                            bind:value={localConfig.brightnessMin} />
+                    </div>
+                    <div class="spacer-sm"></div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <SimpleText type="label" text="Maximum" size={14} />
+                            <span class="value-badge">{localConfig.brightnessMax ?? 6}</span>
+                        </div>
+                        <input type="range" min="1" max="20" step="1" class="custom-slider"
+                            bind:value={localConfig.brightnessMax} />
+                    </div>
+                </div>
+
+                <div class="btn-settings-divider"></div>
+
+                <!-- CONTRASTE -->
+                <div class="btn-settings-col">
+                    <SimpleText type="label" text="🎨 Contraste" size={14} />
+                    <div class="spacer-sm"></div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <SimpleText type="label" text="Pas (+/-)" size={14} />
+                            <span class="value-badge">{localConfig.contrastStep ?? 0.5}</span>
+                        </div>
+                        <input type="range" min="0.1" max="1" step="0.1" class="custom-slider"
+                            bind:value={localConfig.contrastStep} />
+                    </div>
+                    <div class="spacer-sm"></div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <SimpleText type="label" text="Minimum" size={14} />
+                            <span class="value-badge">{localConfig.contrastMin ?? -6}</span>
+                        </div>
+                        <input type="range" min="-20" max="-1" step="1" class="custom-slider"
+                            bind:value={localConfig.contrastMin} />
+                    </div>
+                    <div class="spacer-sm"></div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <SimpleText type="label" text="Maximum" size={14} />
+                            <span class="value-badge">{localConfig.contrastMax ?? 6}</span>
+                        </div>
+                        <input type="range" min="1" max="20" step="1" class="custom-slider"
+                            bind:value={localConfig.contrastMax} />
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
     {/if}
 
   </div>
@@ -163,6 +242,11 @@
     gap: 20px;
     grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
     align-items: start;
+  }
+
+  /* Carte pleine largeur pour les boutons physiques */
+  .card-full {
+    grid-column: 1 / -1;
   }
 
   /* --- CARDS --- */
@@ -194,7 +278,7 @@
   }
   .save-btn-wrapper {
       width: 100%;
-      max-width: 400px; /* Le bouton ne sera pas trop large sur desktop */
+      max-width: 400px;
   }
 
   /* --- CUSTOM SLIDERS --- */
@@ -233,7 +317,7 @@
       width: 20px;
       height: 20px;
       border-radius: 50%;
-      background: var(--color-secondary); /* Ta couleur OR */
+      background: var(--color-secondary);
       cursor: pointer;
       box-shadow: 0 2px 5px rgba(0,0,0,0.3);
       border: 2px solid white;
@@ -257,10 +341,8 @@
       padding: 5px 0;
   }
   
-  /* Masquer la checkbox par défaut */
   .switch-row input { display: none; }
 
-  /* Le container du switch */
   .slider.round {
       position: relative;
       display: inline-block;
@@ -271,7 +353,6 @@
       transition: .4s;
   }
 
-  /* Le rond à l'intérieur */
   .slider.round:before {
       position: absolute;
       content: "";
@@ -284,12 +365,70 @@
       transition: .4s;
   }
 
-  /* Quand c'est checké */
   input:checked + .slider.round {
       background-color: var(--color-secondary);
   }
 
   input:checked + .slider.round:before {
       transform: translateX(24px);
+  }
+
+  /* --- PHYSICAL BUTTONS SETTINGS --- */
+  .btn-settings-grid {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+  }
+
+  .btn-settings-col {
+      flex: 1;
+      min-width: 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+  }
+
+  .btn-settings-divider {
+      width: 1px;
+      background: rgba(0,0,0,0.1);
+      align-self: stretch;
+  }
+
+  .number-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+  }
+
+  .number-label {
+      flex: 1;
+      font-size: 13px;
+      color: var(--color-text, #333);
+      display: flex;
+      flex-direction: column;
+  }
+
+  .hint {
+      font-size: 10px;
+      color: rgba(0,0,0,0.4);
+      font-weight: normal;
+  }
+
+  .number-input {
+      width: 80px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,0,0,0.2);
+      background: var(--color-background, #f5f5f5);
+      font-size: 14px;
+      font-weight: bold;
+      text-align: center;
+      color: var(--color-text, #333);
+      outline: none;
+      transition: border-color 0.2s;
+  }
+  .number-input:focus {
+      border-color: var(--color-secondary);
   }
 </style>

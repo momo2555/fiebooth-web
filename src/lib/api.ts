@@ -13,7 +13,7 @@ import { cookieUtils } from "./cookie";
 import { getFileName, LoginException } from "./utils";
 
 // L'adresse de ton API Python
-export const API_BASE_URL = "http://192.168.1.18:5000";
+export const API_BASE_URL = "http://192.168.41.10:5000";
 
 const MOCK_DATA = {
     photos: [
@@ -358,6 +358,12 @@ export const api = {
                 "brightness_default",
                 "use_keyboard",
                 "contrast",
+                "brightness_sampling",
+                "brightness_max",
+                "brightness_min",
+                "contrast_sampling",
+                "contrast_max",
+                "contrast_min",
             ];
 
             // Astuce: on fait toutes les requêtes
@@ -378,11 +384,15 @@ export const api = {
                 if (key === "wifi_password") newConfig.wifiPassword = val;
                 if (key === "brightness") newConfig.brightness = val;
                 if (key === "contrast_default") newConfig.defaultContrast = val;
-                if (key === "brightness_default") {
-                    newConfig.defaultBrightness = val;
-                }
+                if (key === "brightness_default") newConfig.defaultBrightness = val;
                 if (key === "use_keyboard") newConfig.useKeyboard = val;
                 if (key === "contrast") newConfig.contrast = val;
+                if (key === "brightness_sampling") newConfig.brightnessStep = val;
+                if (key === "brightness_max") newConfig.brightnessMax = val;
+                if (key === "brightness_min") newConfig.brightnessMin = val;
+                if (key === "contrast_sampling") newConfig.contrastStep = val;
+                if (key === "contrast_max") newConfig.contrastMax = val;
+                if (key === "contrast_min") newConfig.contrastMin = val;
             });
 
             config.set(newConfig);
@@ -401,21 +411,26 @@ export const api = {
     },
 
     saveAllSettings: async (newSettings: ConfigModel) => {
-        const oldSettings = get(config);
-        const promises = [];
-
-        // Comparaison simple pour ne pas tout envoyer
-        if (newSettings.userText !== oldSettings.userText) {
-            promises.push(api.setSetting("user_text", newSettings.userText));
-        }
-        if (newSettings.wifiSsid !== oldSettings.wifiSsid) {
-            promises.push(api.setSetting("wifi_ssid", newSettings.wifiSsid));
-        }
-        // ... Ajouter les autres champs ici
-        // Pour faire court je ne mets pas tout, mais tu as compris le principe
+        // On sauvegarde tout inconditionnellement pour éviter les bugs de comparaison null vs 0
+        const promises = [
+            api.setSetting("user_text",          newSettings.userText),
+            api.setSetting("wifi_ssid",           newSettings.wifiSsid),
+            api.setSetting("contrast",            newSettings.contrast),
+            api.setSetting("brightness",          newSettings.brightness),
+            api.setSetting("contrast_default",    newSettings.defaultContrast),
+            api.setSetting("brightness_default",  newSettings.defaultBrightness),
+            api.setSetting("use_keyboard",        newSettings.useKeyboard),
+            api.setSetting("brightness_sampling", newSettings.brightnessStep),
+            api.setSetting("brightness_max",      newSettings.brightnessMax),
+            api.setSetting("brightness_min",      newSettings.brightnessMin),
+            api.setSetting("contrast_sampling",   newSettings.contrastStep),
+            api.setSetting("contrast_max",        newSettings.contrastMax),
+            api.setSetting("contrast_min",        newSettings.contrastMin),
+        ];
 
         await Promise.all(promises);
-        config.set(newSettings); // Met à jour le store local
+        // Recharge les valeurs depuis la Pi pour confirmer ce qui a été écrit
+        await api.getSettings();
     },
 
     // --- LOGS ---

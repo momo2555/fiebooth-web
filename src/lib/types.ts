@@ -10,6 +10,13 @@ export interface ConfigModel {
   brightness: number | null;
   defaultBrightness: number | null;
   defaultContrast: number | null;
+  // Réglages fins des boutons physiques
+  brightnessStep: number | null;
+  brightnessMin: number | null;
+  brightnessMax: number | null;
+  contrastStep: number | null;
+  contrastMin: number | null;
+  contrastMax: number | null;
 }
 
 // Fonction utilitaire pour créer une config vide (remplace ConfigModel.empty())
@@ -22,6 +29,12 @@ export const createEmptyConfig = (): ConfigModel => ({
   brightness: null,
   defaultBrightness: null,
   defaultContrast: null,
+  brightnessStep: null,
+  brightnessMin: null,
+  brightnessMax: null,
+  contrastStep: null,
+  contrastMin: null,
+  contrastMax: null,
 });
 
 // models/download_status.dart
